@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8" />
-<title>New Year Story</title>
+<meta charset="UTF-8">
+<title>Happy New Year</title>
 <style>
   html, body {
     margin: 0;
@@ -12,7 +12,6 @@
   }
   canvas {
     display: block;
-    cursor: pointer;
   }
 </style>
 </head>
@@ -20,34 +19,20 @@
 
 <canvas id="c"></canvas>
 
-<!-- Audio -->
-<audio id="bgm" loop>
-  <source src="https://assets.mixkit.co/music/preview/mixkit-happy-new-year-175.mp3">
-</audio>
-<audio id="boom">
-  <source src="https://assets.mixkit.co/active_storage/sfx/2130/2130-preview.mp3">
-</audio>
-
 <script>
 const canvas = document.getElementById("c");
 const ctx = canvas.getContext("2d");
-const bgm = document.getElementById("bgm");
-const boom = document.getElementById("boom");
 
 let w, h;
 function resize() {
-  h = window.innerHeight;
-  w = h * 9 / 16; // 📱 Instagram Story
-  canvas.width = w;
-  canvas.height = h;
+  w = canvas.width = window.innerWidth;
+  h = canvas.height = window.innerHeight;
 }
 window.addEventListener("resize", resize);
 resize();
 
-const duration = 4200;
-const count = 18;
+const duration = 4000;
 const pts = [];
-let started = false;
 
 function circle(x, y, r) {
   ctx.beginPath();
@@ -56,39 +41,41 @@ function circle(x, y, r) {
 }
 
 function firework(t, i) {
-  t -= i * 220;
-  let id = i + count * Math.floor(t / duration);
+  t -= i * 300;
+  let id = i + 10 * parseInt(t / duration);
   t = (t % duration) / duration;
 
-  let x = (i + 1) * w / (count + 1);
-  let y = h * 0.45;
+  let dx = Math.random() * w;
+  let dy = h * 0.45 + Math.sin(id) * h * 0.1;
 
-  if (t < 0.28) {
-    rocket(x, y, t / 0.28);
+  if (t < 0.35) {
+    rocket(dx, dy, id, t * 3);
   } else {
-    explosion(x, y, id, (t - 0.28) / 0.72);
+    explosion(dx, dy, id, Math.min(1, (t - 0.35) * 2));
   }
 }
 
-function rocket(x, y, t) {
+function rocket(x, y, id, t) {
   ctx.fillStyle = "white";
-  circle(x, h - y * t, 2 + t * 2);
+  let r = 2 + t * 2;
+  y = h - y * t;
+  circle(x, y, r);
 }
 
 function explosion(x, y, id, t) {
+  ctx.fillStyle = `hsl(${id * 50},100%,60%)`;
+
   if (!pts[id]) {
     pts[id] = [];
-    boom.currentTime = 0;
-    boom.play();
-
     for (let i = 0; i < 50; i++) {
       let a = Math.random() * Math.PI * 2;
       let s = Math.random() * 4 + 1;
-      pts[id].push({ x: Math.cos(a) * s, y: Math.sin(a) * s });
+      pts[id].push({
+        x: Math.cos(a) * s,
+        y: Math.sin(a) * s
+      });
     }
   }
-
-  ctx.fillStyle = `hsl(${id * 45},100%,60%)`;
 
   pts[id].forEach(p => {
     circle(
@@ -99,41 +86,38 @@ function explosion(x, y, id, t) {
   });
 }
 
+/* ===== TEXT DI DEPAN ===== */
 function drawText() {
+  ctx.save();
   ctx.textAlign = "center";
-  ctx.shadowBlur = 20;
-  ctx.shadowColor = "rgba(255,255,255,.6)";
   ctx.fillStyle = "white";
 
-  ctx.font = "bold 56px sans-serif";
-  ctx.fillText("Happy New Year", w / 2, h * 0.42);
+  ctx.font = "bold 64px sans-serif";
+  ctx.fillText("Happy New Year", w / 2, h * 0.45);
 
-  ctx.font = "bold 36px sans-serif";
-  ctx.fillText("Mei Anastasiaa", w / 2, h * 0.5);
+  ctx.font = "bold 42px sans-serif";
+  ctx.fillText("Mei Anastasiaa", w / 2, h * 0.52);
 
-  ctx.shadowBlur = 0;
+  ctx.restore();
 }
 
-let start = 0;
+let start = performance.now();
 function animate(now) {
   ctx.clearRect(0, 0, w, h);
 
+  /* BACKGROUND FIREWORK */
   let t = now - start;
-  for (let i = 0; i < count; i++) firework(t, i);
+  for (let i = 0; i < 12; i++) {
+    firework(t, i);
+  }
 
+  /* TEXT DI ATAS PETASAN */
   drawText();
+
   requestAnimationFrame(animate);
 }
 
-canvas.addEventListener("click", () => {
-  if (!started) {
-    started = true;
-    start = performance.now();
-    bgm.volume = 0.4;
-    bgm.play();
-    animate(start);
-  }
-});
+requestAnimationFrame(animate);
 </script>
 
 </body>
